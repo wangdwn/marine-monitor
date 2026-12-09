@@ -34,4 +34,5 @@ app.get("*", async (c) => {
 });
 
 export { app };
+export default app;
 export type AppType = typeof app;

@@ -1,78 +1,268 @@
 {
-  "summary": {
-    "geoHazardTotal": 187,
-    "geoHazardHandled": 142,
-    "stormSurgeStations": 12,
-    "coastalErosionRate": 2.8,
-    "restorationArea": 1560,
-    "resilienceIndex": 78.5,
-    "_demo": true
+  "schemaVersion": 2,
+  "page": {
+    "title": "海洋预警监测",
+    "subtitle": "广州及珠江口相关海域 · 官方发布入口与监测专题",
+    "mode": "公开信息导航",
+    "isRealtime": false,
+    "verifiedAt": "2026-12-09",
+    "scope": "预警与监测分栏：风暴潮、海浪等读取官方预警；咸潮、海岸侵蚀、海平面等作为专题监测，不混入地质灾害隐患点数等无关指标。",
+    "notice": "本页未接入官方实时预警数据流，不提供当前警报数量或实时安全态势。防灾指挥、停工停航和人员转移，一律以主管部门正式发布为准。"
   },
-  "riskDist": [
+  "sources": [
     {
-      "level": "high",
-      "count": 3
+      "id": "scs-mnr",
+      "name": "自然资源部南海预报减灾中心",
+      "alias": "粤港澳大湾区海洋预警中心",
+      "category": "海区业务",
+      "url": "https://scs.mnr.gov.cn/scsb/jsdw4/listtt.shtml",
+      "coverage": "南海区与粤港澳大湾区海洋预警减灾业务",
+      "usage": "广州业务对口入口，优先查询南海区预报减灾动态与正式发布信息。",
+      "accessNote": "2026-12-09 核验公开页面可访问；入口可达不等于已取得实时数据接口。"
     },
     {
-      "level": "medium",
-      "count": 8
+      "id": "oceanguide",
+      "name": "中国海洋预报网",
+      "alias": "国家海洋预报台发布渠道",
+      "category": "国家业务",
+      "url": "https://www.oceanguide.org.cn/IndexHome",
+      "coverage": "风暴潮、海浪、海冰、海啸、赤潮、绿潮等国家海洋预警信息",
+      "usage": "查询灾种、等级、影响区域、时段与防御提示。",
+      "accessNote": "2026-12-09 核验公开页面可访问；以页面正式警报文本为准。"
     },
     {
-      "level": "low",
-      "count": 176
+      "id": "nmefc",
+      "name": "国家海洋环境预报中心",
+      "alias": "国家海洋预报台所在机构",
+      "category": "国家业务",
+      "url": "https://www.nmefc.cn/",
+      "coverage": "全国及海区海洋预报、预警业务信息",
+      "usage": "查询国家海洋预报预警业务与机构发布信息。",
+      "accessNote": "2026-12-09 实测首页可访问。"
+    },
+    {
+      "id": "nr-gd",
+      "name": "广东省自然资源厅",
+      "alias": "省级海洋灾害防治信息入口",
+      "category": "省级发布",
+      "url": "https://nr.gd.gov.cn/",
+      "coverage": "广东省海洋灾害防治、公报与省级业务信息",
+      "usage": "查询省级业务部署、公报与公开文件；年度资料不替代当日预警。",
+      "accessNote": "2026-12-09 经公开检索与抓取核验可访问。"
+    },
+    {
+      "id": "gz-ocean",
+      "name": "广州市规划和自然资源局（广州市海洋局）",
+      "alias": "广州市属地海洋管理入口",
+      "category": "属地发布",
+      "url": "https://ghzyj.gz.gov.cn/",
+      "coverage": "广州市海洋管理、通知公告与属地政务信息",
+      "usage": "查询广州本地通知、防御要求和政务公开信息。",
+      "accessNote": "2026-12-09 实测首页可访问；具体预警以站内正式文本为准。"
+    },
+    {
+      "id": "mnr",
+      "name": "自然资源部",
+      "alias": "国家政策与公报入口",
+      "category": "政策公报",
+      "url": "https://www.mnr.gov.cn/",
+      "coverage": "海洋灾害防治政策、工作动态与统计公报",
+      "usage": "查询制度依据、年度公报和全国海洋灾害防治工作信息。",
+      "accessNote": "2026-12-09 实测首页可访问；公报用于年度背景，不替代当日预警。"
     }
   ],
-  "alerts": [
+  "nationalCatalog": [
     {
-      "id": 1,
-      "safetyType": "geological_hazard",
-      "itemName": "南沙区小虎岛崩塌隐患点",
-      "itemValue": 1,
-      "unit": "处",
-      "region": "南沙",
-      "riskLevel": "high",
-      "status": "monitoring"
+      "name": "风暴潮",
+      "localRole": "广州重点预警专题"
     },
     {
-      "id": 2,
-      "safetyType": "geological_hazard",
-      "itemName": "黄埔区沿江路滑坡隐患点",
-      "itemValue": 1,
-      "unit": "处",
-      "region": "黄埔",
-      "riskLevel": "medium",
-      "status": "monitoring"
+      "name": "海浪",
+      "localRole": "广州重点预警专题"
     },
     {
-      "id": 3,
-      "safetyType": "storm_surge",
-      "itemName": "风暴潮蓝色预警（珠江口）",
-      "itemValue": 1,
-      "unit": "次",
-      "region": "珠江口",
-      "riskLevel": "low",
-      "status": "resolved"
+      "name": "赤潮",
+      "localRole": "生态异常监测"
     },
     {
-      "id": 4,
-      "safetyType": "coastal_erosion",
-      "itemName": "南沙十九涌岸段侵蚀监测",
-      "itemValue": 2.8,
-      "unit": "米/年",
-      "region": "南沙",
-      "riskLevel": "medium",
-      "status": "monitoring"
+      "name": "绿潮",
+      "localRole": "科普背景，不列为广州高发灾种"
     },
     {
-      "id": 5,
-      "safetyType": "ecological_restoration",
-      "itemName": "南沙湿地红树林修复",
-      "itemValue": 320,
-      "unit": "公顷",
-      "region": "南沙",
-      "riskLevel": "low",
-      "status": "completed"
+      "name": "海啸",
+      "localRole": "低频应急科普"
+    },
+    {
+      "name": "海冰",
+      "localRole": "不列为广州常态专题"
     }
   ],
-  "_note": "演示数据：页面模板自带口径，无后端数据源"
+  "topics": [
+    {
+      "id": "storm-surge",
+      "name": "风暴潮",
+      "kind": "预报预警",
+      "indicators": [
+        "潮位",
+        "风暴增水",
+        "天文潮",
+        "台风过程"
+      ],
+      "localFocus": "珠江口、南沙及河口沿岸",
+      "description": "重点看风暴增水与天文大潮是否叠加，以及官方文本标明的沿岸影响时段。",
+      "sourceIds": [
+        "scs-mnr",
+        "oceanguide",
+        "gz-ocean"
+      ]
+    },
+    {
+      "id": "wave",
+      "name": "海浪",
+      "kind": "预报预警",
+      "indicators": [
+        "有效波高",
+        "最大波高",
+        "波向",
+        "周期"
+      ],
+      "localFocus": "珠江口外海、航道与海上作业区",
+      "description": "按海域、时间和浪高解读，不把外海数值直接当作近岸固定值。",
+      "sourceIds": [
+        "scs-mnr",
+        "oceanguide"
+      ]
+    },
+    {
+      "id": "salt-intrusion",
+      "name": "咸潮上溯",
+      "kind": "河口监测",
+      "indicators": [
+        "盐度",
+        "潮位",
+        "径流",
+        "取水口变化"
+      ],
+      "localFocus": "珠江河口及相关取水区域",
+      "description": "广州本地化重点之一，结合潮汐和径流理解；涉及供水安排时，同时查水务等主管部门信息。",
+      "sourceIds": [
+        "scs-mnr",
+        "gz-ocean"
+      ]
+    },
+    {
+      "id": "red-tide",
+      "name": "赤潮等生态异常",
+      "kind": "生态监测",
+      "indicators": [
+        "水色",
+        "藻密度",
+        "叶绿素 a",
+        "水质指标"
+      ],
+      "localFocus": "近岸海域、养殖区与生态敏感区",
+      "description": "按生态监测和专题通报解读，不机械套用风暴潮、海浪的四色预警阈值。",
+      "sourceIds": [
+        "oceanguide",
+        "nr-gd",
+        "gz-ocean"
+      ]
+    },
+    {
+      "id": "coastal-erosion",
+      "name": "海岸侵蚀与岸线变化",
+      "kind": "长期监测",
+      "indicators": [
+        "岸线位置",
+        "滩面高程",
+        "监测剖面",
+        "岸段对比"
+      ],
+      "localFocus": "南沙及需要持续跟踪的重点岸段",
+      "description": "以定期测量和岸段评估为主；没有可追溯监测报告时，不展示年均侵蚀速率。",
+      "sourceIds": [
+        "mnr",
+        "gz-ocean"
+      ]
+    },
+    {
+      "id": "sea-level",
+      "name": "海平面与海水入侵",
+      "kind": "长期监测",
+      "indicators": [
+        "平均海平面",
+        "年际变化",
+        "地下水盐化",
+        "区域差异"
+      ],
+      "localFocus": "沿海规划、防护标准与长期风险评估",
+      "description": "用于年度和多年尺度研判，可与咸潮专题联动，但不作为分钟级、小时级预警指标。",
+      "sourceIds": [
+        "mnr",
+        "nr-gd"
+      ]
+    }
+  ],
+  "warningLevels": [
+    {
+      "code": "blue",
+      "name": "蓝色预警",
+      "color": "#2F6FB2"
+    },
+    {
+      "code": "yellow",
+      "name": "黄色预警",
+      "color": "#C58A18"
+    },
+    {
+      "code": "orange",
+      "name": "橙色预警",
+      "color": "#D4823D"
+    },
+    {
+      "code": "red",
+      "name": "红色预警",
+      "color": "#B54848"
+    }
+  ],
+  "workflow": [
+    {
+      "step": "01",
+      "title": "监测感知",
+      "description": "汇集潮位、波浪、盐度、水质、岸线等观测资料。"
+    },
+    {
+      "step": "02",
+      "title": "预报研判",
+      "description": "结合台风、天文潮、径流与预报模型综合分析。"
+    },
+    {
+      "step": "03",
+      "title": "预警发布",
+      "description": "读取官方文本中的灾种、等级、区域、时段与防御指引。"
+    },
+    {
+      "step": "04",
+      "title": "防御响应",
+      "description": "按属地和行业部署落实巡查、停工、停航或人员防护。"
+    },
+    {
+      "step": "05",
+      "title": "解除复盘",
+      "description": "保留发布时间与解除信息，复盘指标、过程和响应。"
+    }
+  ],
+  "planningBasis": {
+    "title": "广州规划现代化海洋预警监测体系",
+    "publishedAt": "2023-12-07",
+    "url": "https://www.gz.gov.cn/zt/fxbxaqdx/aqxd/content/post_9365819.html",
+    "note": "用于说明广州本地建设方向。规划或历史报道中的站点、能力等数字，如引用必须标年份，不能写成 2026 年现状。"
+  },
+  "usageRules": [
+    "风暴潮、海浪使用蓝、黄、橙、红四色预警；具体阈值和防御要求以对应灾种的最新官方预警文本为准。",
+    "预警等级不等于应急响应等级，不把蓝黄橙红与 I—IV 级应急响应混用。",
+    "生态异常与长期监测专题不机械套用四色等级，不把年度公报数字写成当日状态。",
+    "来源页面可访问只说明入口有效，不代表本站已经取得实时业务数据授权。",
+    "内容核验日期不是预警发布时间；新增实时数据前，必须同时记录来源、发布时间、有效期和原文链接。"
+  ]
 }

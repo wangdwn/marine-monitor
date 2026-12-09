@@ -19,11 +19,11 @@ import {
   Radar,
   BarChart3,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import OceanSeriesNav from "./OceanSeriesNav";
 
 // 导航项定义，包含所需最低权限级别
-// 整合方案（三盘一底座·经营盘）：栏目重组为 政策口径 / 产业数据 / 深度分析 / 招标雷达 / 安全预警
+// 整合方案（三盘一底座·经营盘）：栏目重组为 政策口径 / 产业数据 / 深度分析 / 招标雷达 / 海洋预警
 // 其中「深度分析」吸收 #4 gz-marine-analysis，「招标雷达」吸收 #8 geo-ocean-bidding（保留后端，外链跳转）
 const navGroups = [
   {
@@ -34,7 +34,7 @@ const navGroups = [
       { path: "/policies", label: "政策口径", icon: ScrollText, minLevel: 1 },
       { path: "/external-analysis", label: "深度分析", icon: FileBarChart, minLevel: 1, external: "https://wangdwn.github.io/gz-marine-analysis/" },
       { path: "/external-bidding", label: "招标雷达", icon: Radar, minLevel: 1, external: "https://wangdwn.github.io/geo-ocean-bidding/" },
-      { path: "/safety", label: "安全预警", icon: ShieldCheck, minLevel: 1 },
+      { path: "/safety", label: "海洋预警", icon: ShieldCheck, minLevel: 1 },
     ],
   },
   {
@@ -64,10 +64,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const visibleNavItems = getVisibleNavItems(roleLevel ?? 0);
 
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
-
   const isAdmin = user?.role === "admin";
 
   return (
@@ -93,7 +89,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         >
           {/* Logo */}
           <div className="h-20 flex items-center px-6 border-b border-[var(--os-border)]">
-            <Link to="/" className="flex items-center gap-3 min-w-0">
+            <Link to="/" className="flex items-center gap-3 min-w-0" onClick={() => setMobileOpen(false)}>
               <div className="w-10 h-10 rounded-lg gradient-primary flex items-center justify-center flex-shrink-0">
                 <Compass className="w-5 h-5 text-white" />
               </div>
@@ -153,7 +149,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                       );
                     }
                     return (
-                      <Link key={item.path} to={item.path} className={cls}>
+                      <Link key={item.path} to={item.path} className={cls} onClick={() => setMobileOpen(false)}>
                         <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? "text-[var(--pan-b)]" : ""}`} />
                         {sidebarOpen && (
                           <span className="text-sm truncate">{item.label}</span>
@@ -168,6 +164,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {isAdmin && (
               <Link
                 to="/admin"
+                onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
                   location.pathname === "/admin"
                     ? "bg-[color-mix(in_srgb,var(--pan-b)_12%,transparent)] text-[var(--pan-b)] font-medium"

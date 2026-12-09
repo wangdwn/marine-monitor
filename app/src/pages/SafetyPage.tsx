@@ -1,199 +1,266 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
-  ShieldCheck, AlertTriangle, Waves,
-  Wind, TreePine, HardHat, Siren, Activity,
-  BarChart3, CircleDot,
+  Activity, AlertTriangle, ArrowUpRight, Clock3, Database,
+  ExternalLink, FileText, Info, Layers3, Radar, ShieldCheck, Waves,
 } from "lucide-react";
 
-const safetyTypeNames: Record<string, string> = {
-  geological_hazard: "地质灾害",
-  storm_surge: "风暴潮",
-  wave: "海浪",
-  red_tide: "赤潮",
-  coastal_erosion: "海岸侵蚀",
-  ecological_restoration: "生态修复",
-  seawall: "海堤安全",
-  emergency: "应急响应",
-};
+type SafetyData = typeof import("../../public/data/safety.json");
 
-const safetyColors: Record<string, string> = {
-  geological_hazard: "#B54848",
-  storm_surge: "#D4823D",
-  wave: "#2E7D9A",
-  red_tide: "#D4823D",
-  coastal_erosion: "#D4823D",
-  ecological_restoration: "#4A8B5C",
-  seawall: "#1B3A5C",
-  emergency: "#6B7280",
-};
-
-const riskLevelConfig: Record<string, { label: string; color: string }> = {
-  low: { label: "低风险", color: "#4A8B5C" },
-  medium: { label: "中风险", color: "#D4823D" },
-  high: { label: "高风险", color: "#B54848" },
-  critical: { label: "极高风险", color: "#8B0000" },
+const topicKindStyles: Record<string, { background: string; color: string }> = {
+  "预报预警": { background: "#B5484810", color: "#B54848" },
+  "生态监测": { background: "#4A8B5C10", color: "#4A8B5C" },
+  "长期监测": { background: "#1B3A5C10", color: "#1B3A5C" },
+  "河口监测": { background: "#2E7D9A10", color: "#2E7D9A" },
 };
 
 export default function SafetyPage() {
-  // 从静态 JSON 加载数据（替代后端 trpc.safety）
-  const [sdata, setSdata] = useState<any>({});
-  useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}data/safety.json`)
-      .then((r) => r.json())
-      .then(setSdata)
-      .catch(() => setSdata({}));
-  }, []);
-  const summary = sdata.summary;
-  const riskDist: any[] = sdata.riskDist ?? [];
-  const alerts: any[] = sdata.alerts ?? [];
+  const [data, setData] = useState<SafetyData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const statCards = [
-    { label: "地质灾害隐患点", value: `${summary?.geoHazardTotal ?? 187}`, unit: "处", icon: AlertTriangle, color: "#B54848", sub: `已治理 ${summary?.geoHazardHandled ?? 142} 处` },
-    { label: "风暴潮预警站", value: `${summary?.stormSurgeStations ?? 12}`, unit: "个", icon: Waves, color: "#D4823D", sub: "覆盖主要海岸线和河口" },
-    { label: "海岸侵蚀速率", value: `${summary?.coastalErosionRate ?? 2.8}`, unit: safetyColors.coastal_erosion, icon: Wind, color: "#2E7D9A", sub: "南沙 coast 年均侵蚀" },
-    { label: "生态修复面积", value: `${summary?.restorationArea ?? 1560}`, unit: "公顷", icon: TreePine, color: "#4A8B5C", sub: "红树林+珊瑚礁+沙滩养护" },
-    { label: "海堤安全达标率", value: "88.5", unit: "%", icon: HardHat, color: "#1B3A5C", sub: "部分老旧海堤需加固" },
-    { label: "应急响应时间", value: "15", unit: "分钟", icon: Siren, color: "#6B7280", sub: "海洋灾害应急平均响应" },
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${import.meta.env.BASE_URL}data/safety.json`, { cache: "no-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json() as Promise<SafetyData>;
+      })
+      .then((next) => { if (!cancelled) setData(next); })
+      .catch(() => { if (!cancelled) setData(null); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [reloadKey]);
+
+  if (loading) {
+    return (
+      <div className="space-y-6" aria-busy="true">
+        <div className="h-16 w-2/3 animate-pulse rounded-lg bg-[#E2E5EA]" />
+        <div className="h-28 animate-pulse rounded-xl bg-[#E2E5EA]" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((item) => <div key={item} className="h-32 animate-pulse rounded-xl bg-[#E2E5EA]" />)}
+        </div>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="rounded-xl border border-[#B54848]/20 bg-white p-8 text-center">
+        <AlertTriangle className="mx-auto mb-3 h-6 w-6 text-[#B54848]" />
+        <h1 className="text-lg font-semibold text-[#1A1D21]">海洋预警监测内容暂时未能加载</h1>
+        <p className="mt-2 text-xs text-[#6B7280]">不使用本地假数据兜底。请重新加载，或直接前往主管部门官方渠道查询。</p>
+        <button
+          type="button"
+          onClick={() => { setLoading(true); setReloadKey((key) => key + 1); }}
+          className="mt-5 rounded-lg bg-[#1B3A5C] px-4 py-2 text-sm text-white hover:bg-[#152D49]"
+        >
+          重新加载
+        </button>
+      </div>
+    );
+  }
+
+  const stats = [
+    { label: "官方公开入口", value: String(data.sources.length), unit: "个", sub: "海区、国家、省、市分级入口", icon: Database },
+    { label: "重点监测专题", value: String(data.topics.length), unit: "项", sub: "预警、生态与长期监测分开", icon: Layers3 },
+    { label: "四色预警标识", value: "蓝黄橙红", unit: "", sub: "风暴潮、海浪按官方文本读取", icon: Radar },
+    { label: "实时预警流", value: "未接入", unit: "", sub: "不生成当前警报数与风险结论", icon: Activity },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <ShieldCheck className="w-5 h-5 text-[#4A8B5C]" />
-            <h1 className="text-lg font-semibold text-[#1A1D21]">安全屏障态势</h1>
+          <div className="mb-1 flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-[#1B3A5C]" />
+            <h1 className="text-lg font-semibold text-[#1A1D21]">{data.page.title}</h1>
           </div>
-          <p className="text-xs text-[#6B7280]">广州市规划和自然资源局 — 韧性城市与地质海洋安全屏障</p>
-          <span className="inline-block mt-1.5 px-2 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] text-[10px]">示例数据 · 待接入实际业务系统</span>
+          <p className="text-xs text-[#6B7280]">{data.page.subtitle}</p>
+          <p className="mt-2 max-w-4xl text-xs leading-relaxed text-[#6B7280]">{data.page.scope}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1.5 rounded-lg bg-[#4A8B5C]/10 text-[#4A8B5C] text-xs font-medium">
-            韧性指数: {summary?.resilienceIndex ?? 78.5}
+        <div className="flex flex-shrink-0 items-center gap-2 text-xs">
+          <span className="rounded-lg bg-[#1B3A5C]/10 px-3 py-1.5 font-medium text-[#1B3A5C]">{data.page.mode}</span>
+          <span className="flex items-center gap-1 rounded-lg bg-[#F0F2F5] px-3 py-1.5 text-[#6B7280]">
+            <Clock3 className="h-3 w-3" />内容核验 {data.page.verifiedAt}
           </span>
         </div>
       </div>
 
-      {/* Alert Banner */}
-      <div className="bg-[#D4823D]/8 border border-[#D4823D]/20 rounded-xl p-4 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-[#D4823D]/15 flex items-center justify-center flex-shrink-0">
-          <AlertTriangle className="w-4 h-4 text-[#D4823D]" />
-        </div>
-        <div className="flex-1">
-          <p className="text-sm font-medium text-[#1A1D21]">当前安全态势: 整体平稳，需关注南沙区海岸侵蚀及白云区地质隐患</p>
-          <p className="text-[10px] text-[#6B7280] mt-0.5">汛期地质灾害风险等级提升，建议加强巡查监测频次</p>
+      <div className="flex items-start gap-3 rounded-xl border border-[#2E7D9A]/20 bg-[#2E7D9A]/5 p-4">
+        <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#2E7D9A]" />
+        <div>
+          <p className="text-sm font-medium text-[#1A1D21]">先查正式预警，再采取防御行动</p>
+          <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">{data.page.notice}</p>
         </div>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {statCards.map((card) => {
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((card) => {
           const Icon = card.icon;
           return (
-            <div key={card.label} className="bg-white rounded-xl shadow-card p-5 hover:shadow-card-hover transition-shadow">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${card.color}12` }}>
-                  <Icon className="w-4 h-4" style={{ color: card.color }} />
-                </div>
+            <div key={card.label} className="rounded-xl bg-white p-5 shadow-card">
+              <div className="mb-3 flex items-center gap-2">
+                <Icon className="h-4 w-4 text-[#1B3A5C]" />
                 <span className="text-xs text-[#6B7280]">{card.label}</span>
               </div>
               <div className="flex items-baseline gap-1">
-                <span className="text-xl font-semibold text-[#1A1D21] font-mono">{card.value}</span>
-                <span className="text-xs text-[#6B7280]">{card.unit}</span>
+                <span className="font-mono text-xl font-semibold text-[#1A1D21]">{card.value}</span>
+                {card.unit && <span className="text-xs text-[#6B7280]">{card.unit}</span>}
               </div>
-              <p className="text-[10px] text-[#6B7280] mt-1">{card.sub}</p>
+              <p className="mt-1 text-[10px] text-[#6B7280]">{card.sub}</p>
             </div>
           );
         })}
       </div>
 
-      {/* Risk Distribution + Recent Alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl shadow-card p-6">
-          <div className="flex items-center gap-2 mb-5">
-            <BarChart3 className="w-4 h-4 text-[#1B3A5C]" />
-            <h3 className="text-sm font-semibold text-[#1A1D21]">风险等级分布</h3>
+      <section className="rounded-xl bg-white p-6 shadow-card">
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <Waves className="h-4 w-4 text-[#1B3A5C]" />
+              <h2 className="text-sm font-semibold text-[#1A1D21]">官方发布与公开信息入口</h2>
+            </div>
+            <p className="mt-1 text-xs text-[#6B7280]">先海区和国家业务入口，后省、市属地信息；每个入口均注明用途与访问边界。</p>
           </div>
-          <div className="space-y-4">
-            {(riskDist ?? []).map((r) => {
-              const cfg = riskLevelConfig[r.level ?? "low"] ?? { label: r.level, color: "#6B7280" };
-              const total = (riskDist ?? []).reduce((s, x) => s + x.count, 0);
-              const pct = total > 0 ? (r.count / total) * 100 : 0;
-              return (
-                <div key={r.level}>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-2">
-                      <CircleDot className="w-3 h-3" style={{ color: cfg.color }} />
-                      <span className="text-xs text-[#1A1D21]">{cfg.label}</span>
-                    </div>
-                    <span className="text-[10px] font-mono text-[#6B7280]">{r.count} 项</span>
-                  </div>
-                  <div className="h-2 bg-[#F0F2F5] rounded-full overflow-hidden">
-                    <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, backgroundColor: cfg.color }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <span className="hidden rounded bg-[#F0F2F5] px-2 py-1 text-[10px] text-[#6B7280] sm:block">新窗口打开</span>
         </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {data.sources.map((source) => (
+            <a
+              key={source.id}
+              href={source.url}
+              target="_blank"
+              rel="noreferrer"
+              className="group flex flex-col rounded-xl border border-[#E2E5EA] p-4 transition-all hover:border-[#2E7D9A]/40 hover:shadow-card-hover"
+            >
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="rounded bg-[#1B3A5C]/8 px-2 py-1 text-[10px] font-medium text-[#1B3A5C]">{source.category}</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[#9CA3AF] group-hover:text-[#2E7D9A]" />
+              </div>
+              <h3 className="text-sm font-semibold leading-relaxed text-[#1A1D21]">{source.name}</h3>
+              <p className="mt-1 text-[10px] text-[#2E7D9A]">{source.alias}</p>
+              <p className="mt-3 text-xs leading-relaxed text-[#4B5563]">{source.coverage}</p>
+              <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">{source.usage}</p>
+              <p className="mt-auto pt-3 text-[10px] leading-relaxed text-[#9CA3AF]">{source.accessNote}</p>
+            </a>
+          ))}
+        </div>
+      </section>
 
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-card p-6">
-          <div className="flex items-center gap-2 mb-5">
-            <Activity className="w-4 h-4 text-[#B54848]" />
-            <h3 className="text-sm font-semibold text-[#1A1D21]">安全监测预警</h3>
+      <section className="rounded-xl bg-white p-6 shadow-card">
+        <div className="mb-5">
+          <div className="flex items-center gap-2">
+            <Radar className="h-4 w-4 text-[#1B3A5C]" />
+            <h2 className="text-sm font-semibold text-[#1A1D21]">广州重点监测专题</h2>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="text-[#6B7280] text-left border-b border-[#E2E5EA]">
-                  <th className="pb-3 font-medium">监测项</th>
-                  <th className="pb-3 font-medium">类型</th>
-                  <th className="pb-3 font-medium">区域</th>
-                  <th className="pb-3 font-medium">数值</th>
-                  <th className="pb-3 font-medium">风险等级</th>
-                  <th className="pb-3 font-medium">状态</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2E5EA]">
-                {(alerts ?? []).slice(0, 10).map((item) => {
-                  const color = safetyColors[item.safetyType] ?? "#6B7280";
-                  const riskCfg = riskLevelConfig[item.riskLevel ?? "low"] ?? { label: "未知", color: "#6B7280" };
-                  const statusMap: Record<string, { label: string; bg: string; text: string }> = {
-                    normal: { label: "正常", bg: "#4A8B5C10", text: "#4A8B5C" },
-                    warning: { label: "预警", bg: "#D4823D10", text: "#D4823D" },
-                    alert: { label: "告警", bg: "#B5484810", text: "#B54848" },
-                    emergency: { label: "紧急", bg: "#8B000010", text: "#8B0000" },
-                  };
-                  const st = statusMap[item.status ?? "normal"] ?? statusMap.normal;
-                  return (
-                    <tr key={item.id} className="hover:bg-[#F0F2F5]/50 transition-colors">
-                      <td className="py-2.5 text-[#1A1D21]">{item.itemName}</td>
-                      <td className="py-2.5">
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ backgroundColor: `${color}12`, color }}>
-                          {safetyTypeNames[item.safetyType] ?? item.safetyType}
-                        </span>
-                      </td>
-                      <td className="py-2.5 text-[#6B7280]">{item.region}</td>
-                      <td className="py-2.5 font-mono text-[#1A1D21]">{item.itemValue ?? "—"} {item.unit}</td>
-                      <td className="py-2.5">
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ backgroundColor: `${riskCfg.color}10`, color: riskCfg.color }}>
-                          {riskCfg.label}
-                        </span>
-                      </td>
-                      <td className="py-2.5">
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ backgroundColor: st.bg, color: st.text }}>
-                          {st.label}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <p className="mt-1 text-xs text-[#6B7280]">指标用于读图和查报告，不代表本站正在实时采集这些指标。</p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {data.topics.map((topic) => {
+            const kind = topicKindStyles[topic.kind] ?? { background: "#6B728010", color: "#6B7280" };
+            return (
+              <article key={topic.id} className="rounded-xl border border-[#E2E5EA] p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-sm font-semibold text-[#1A1D21]">{topic.name}</h3>
+                  <span className="rounded px-2 py-1 text-[10px] font-medium" style={{ backgroundColor: kind.background, color: kind.color }}>{topic.kind}</span>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-[#4B5563]">{topic.description}</p>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {topic.indicators.map((indicator) => (
+                    <span key={indicator} className="rounded bg-[#F0F2F5] px-2 py-1 text-[10px] text-[#4B5563]">{indicator}</span>
+                  ))}
+                </div>
+                <div className="mt-4 border-t border-[#F0F2F5] pt-3">
+                  <p className="text-[10px] text-[#6B7280]">广州关注：{topic.localFocus}</p>
+                  <p className="mt-1 text-[10px] text-[#9CA3AF]">关联公开来源 {topic.sourceIds.length} 个</p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <section className="rounded-xl bg-white p-6 shadow-card">
+          <div className="flex items-center gap-2">
+            <Layers3 className="h-4 w-4 text-[#1B3A5C]" />
+            <h2 className="text-sm font-semibold text-[#1A1D21]">国家灾种口径与广州取舍</h2>
+          </div>
+          <p className="mt-1 text-xs text-[#6B7280]">保留国家六类口径，但不把非本地灾种硬塞成广州重点。</p>
+          <div className="mt-5 space-y-3">
+            {data.nationalCatalog.map((item) => (
+              <div key={item.name} className="flex items-start justify-between gap-4 border-b border-[#F0F2F5] pb-3 last:border-0 last:pb-0">
+                <span className="text-sm font-medium text-[#1A1D21]">{item.name}</span>
+                <span className="text-right text-xs leading-relaxed text-[#6B7280]">{item.localRole}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-xl bg-white p-6 shadow-card">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-[#D4823D]" />
+            <h2 className="text-sm font-semibold text-[#1A1D21]">四色预警标识</h2>
+          </div>
+          <p className="mt-1 text-xs text-[#6B7280]">风暴潮、海浪按官方预警文本读取，不把预警颜色改写成应急响应等级。</p>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            {data.warningLevels.map((level) => (
+              <div key={level.code} className="flex items-center gap-3 rounded-lg border border-[#E2E5EA] p-3">
+                <span className="h-3 w-3 flex-shrink-0 rounded-full" style={{ backgroundColor: level.color }} />
+                <span className="text-sm font-medium" style={{ color: level.color }}>{level.name}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-[#6B7280]">等级本身不足以指导行动，必须同时读取灾种、影响区域、起止时间、预报值与防御指引。</p>
+        </section>
+      </div>
+
+      <section className="rounded-xl bg-white p-6 shadow-card">
+        <div className="flex items-center gap-2">
+          <Activity className="h-4 w-4 text-[#1B3A5C]" />
+          <h2 className="text-sm font-semibold text-[#1A1D21]">从监测到响应的阅读顺序</h2>
+        </div>
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {data.workflow.map((item) => (
+            <div key={item.step} className="relative rounded-lg bg-[#F7F9FA] p-4">
+              <span className="font-mono text-[10px] text-[#2E7D9A]">{item.step}</span>
+              <h3 className="mt-1 text-sm font-semibold text-[#1A1D21]">{item.title}</h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-xl bg-white p-6 shadow-card">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4 text-[#1B3A5C]" />
+              <h2 className="text-sm font-semibold text-[#1A1D21]">使用边界</h2>
+            </div>
+            <ul className="mt-4 space-y-3">
+              {data.usageRules.map((rule) => (
+                <li key={rule} className="flex items-start gap-2 text-xs leading-relaxed text-[#4B5563]">
+                  <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#2E7D9A]" />{rule}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-xl bg-[#F7F9FA] p-5">
+            <p className="text-[10px] font-medium tracking-wide text-[#2E7D9A]">广州本地规划背景</p>
+            <a href={data.planningBasis.url} target="_blank" rel="noreferrer" className="group mt-2 flex items-start justify-between gap-3">
+              <h3 className="text-sm font-semibold leading-relaxed text-[#1A1D21] group-hover:text-[#2E7D9A]">{data.planningBasis.title}</h3>
+              <ArrowUpRight className="h-4 w-4 flex-shrink-0 text-[#6B7280] group-hover:text-[#2E7D9A]" />
+            </a>
+            <p className="mt-1 text-xs text-[#6B7280]">发布日期：{data.planningBasis.publishedAt}</p>
+            <p className="mt-3 text-xs leading-relaxed text-[#6B7280]">{data.planningBasis.note}</p>
           </div>
         </div>
-      </div>
+      </section>
+
+      <p className="pb-2 text-center text-[10px] text-[#9CA3AF]">
+        内容 schema v{data.schemaVersion} · 核验日期 {data.page.verifiedAt} · 本页不提供实时预警服务
+      </p>
     </div>
   );
 }
