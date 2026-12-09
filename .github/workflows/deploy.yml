@@ -40,9 +40,12 @@ jobs:
           VITE_KIMI_AUTH_URL: ${{ secrets.VITE_KIMI_AUTH_URL }}
           VITE_BASE_PATH: '/marine-monitor/'
 
-      - name: SPA fallback
+      - name: SPA fallbacks
         working-directory: app
-        run: cp dist/index.html dist/404.html
+        run: |
+          cp dist/index.html dist/404.html
+          mkdir -p dist/safety
+          cp dist/index.html dist/safety/index.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
