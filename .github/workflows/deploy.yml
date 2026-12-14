@@ -46,6 +46,7 @@ jobs:
           cp dist/index.html dist/404.html
           mkdir -p dist/safety
           cp dist/index.html dist/safety/index.html
+          cp dist/index.html dist/reports/index.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
