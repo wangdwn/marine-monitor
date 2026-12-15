@@ -1,0 +1,144 @@
+{
+  "schema": "enterprises_meta/1.0",
+  "generated_at": "2026-12-15",
+  "purpose": "marine-monitor 企业存量指标 S-01 至 S-04 的可复核引用快照。全量企业明细不在本仓，见 upstream。",
+  "upstream": {
+    "repo": "wangdwn/guangzhou-marine-enterprises",
+    "path": "data/enterprises.json",
+    "catalog_stats_path": "data/catalog_stats.json",
+    "enterprises_updated_at": "2026-09-04",
+    "catalog_generated_at": "2026-12-02 01:01",
+    "schema": "1.4",
+    "source": "广海汇 ghh.gzlpc.gov.cn + 公开上市/工商核验",
+    "source_snapshot_at": "2026-08-25",
+    "content_refreshed_at": "2026-09-04",
+    "catalog_aligned_at": "2026-11-21",
+    "catalog_standard": "海洋产业投融资指导目录（2026版）",
+    "catalog_source_url": "http://app.m.mnr.gov.cn/gk/tzgg/202611/t20261120_2942962.html"
+  },
+  "grade": "代理估算",
+  "grade_note": "底库为广海汇在穗企业（产业链加重点企业去重），非工商全量登记数。内部复算与 meta 一致（2026-12-15 实算），但对广州涉海企业全集的覆盖率无外部基准可标定，侦察未到；报数须标待标定。",
+  "count": 7045,
+  "capital_distribution": {
+    "A": 6,
+    "B": 95,
+    "C": 607,
+    "D": 2281,
+    "E": 4056
+  },
+  "layer_distribution": {
+    "core": 1329,
+    "support": 92,
+    "peripheral": 5624
+  },
+  "sector_pending_count": 5773,
+  "sector_tagged_count": 1272,
+  "credit_code_filled": 715,
+  "listed_count": 38,
+  "high_tech_count": 609,
+  "zjtx_count": 66,
+  "sishang_count": 6133,
+  "tier_distribution": {
+    "潜力": 6943,
+    "龙头": 102
+  },
+  "source_distribution": {
+    "广海汇-产业链": 1210,
+    "广海汇-重点企业": 5835
+  },
+  "district_distribution": {
+    "天河区": 1163,
+    "黄埔区": 996,
+    "越秀区": 787,
+    "番禺区": 745,
+    "海珠区": 668,
+    "白云区": 668,
+    "南沙区": 530,
+    "广州市": 473,
+    "花都区": 322,
+    "荔湾区": 290,
+    "增城区": 272,
+    "从化区": 131
+  },
+  "catalog": {
+    "total": 7045,
+    "aligned": 2983,
+    "coverage_pct": 42.3,
+    "unlisted": 4062,
+    "levels": {
+      "unlisted": 4062,
+      "direct": 1395,
+      "proxy": 1566,
+      "auto": 22
+    },
+    "categories": [
+      {
+        "code": "01",
+        "name": "海洋渔业与海洋水产品加工",
+        "count": 23
+      },
+      {
+        "code": "02",
+        "name": "海洋油气",
+        "count": 0
+      },
+      {
+        "code": "03",
+        "name": "海洋工程建筑",
+        "count": 193
+      },
+      {
+        "code": "04",
+        "name": "海洋船舶与海洋工程装备",
+        "count": 261
+      },
+      {
+        "code": "05",
+        "name": "海洋电力",
+        "count": 64
+      },
+      {
+        "code": "06",
+        "name": "海洋药物和生物制品",
+        "count": 416
+      },
+      {
+        "code": "07",
+        "name": "海水淡化与综合利用",
+        "count": 0
+      },
+      {
+        "code": "08",
+        "name": "涉海材料制造",
+        "count": 15
+      },
+      {
+        "code": "09",
+        "name": "海洋交通运输",
+        "count": 980
+      },
+      {
+        "code": "10",
+        "name": "海洋文化和旅游",
+        "count": 219
+      },
+      {
+        "code": "11",
+        "name": "海洋公共管理服务",
+        "count": 812
+      }
+    ]
+  },
+  "completeness_internal_pct": {
+    "credit_code_filled": 10.1,
+    "sector_tagged": 18.1,
+    "catalog_aligned": 42.3,
+    "chain_tagged": 17.2,
+    "district_fine_grained": 93.3
+  },
+  "coverage_calibration": {
+    "internal_recount": "2026-12-15 对上游 enterprises.json 全量 7045 条复算，总数、A-E 分层、core/support/peripheral、信用代码已填 715、待打标 5773 与 meta 逐项一致，无重名、无重复信用代码。证据等级：仓库原文实算。",
+    "external_coverage": "侦察未到。无广州涉海企业工商全量基准（企业注册注销批量合规路径未落实，见代理变量侦察报告），7045 家占全集比例不可标定，不得表述为覆盖率。",
+    "usable_as": "内部存量口径与结构分布（分层、圈层、区县、目录对齐）可用；总量只作底库计数并标待标定。"
+  }
+}

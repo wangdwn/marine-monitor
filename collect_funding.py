@@ -35,7 +35,10 @@ QUERIES = [
 HIT_KW = ["申报", "资金", "基金", "融资", "专项", "补助", "资助", "增资", "上市", "投资", "专项债", "贷款"]
 
 # 噪音源黑名单（文档模板/股吧/早报等，一律排除）
-EXCLUDE_NOISE = ["可行性研究", "报告模板", ".docx", "PPT", "文库", "股吧", "早报", "研报", "招聘", "论文", "学习与解读", "学习资料"]
+EXCLUDE_NOISE = ["可行性研究", "报告模板", ".docx", "PPT", "文库", "股吧", "早报", "研报", "招聘", "论文", "学习与解读", "学习资料",
+                 # 2026-12-15 去重治理新增：栏目页/办事流程/新闻动态/文档站不是资金条目
+                 "专项资金_广东省", "项目管理 |", "审核流程", "推进会", "启动会", "喜获", "助力搭建",
+                 "注入新动能", "道客巴巴", "手机中金在线", "网易订阅", "腾讯新闻", "新浪科技", "专家呼吁"]
 
 # 地域黑名单（非广东/广州/国家级的外地项目，排除）
 EXCLUDE_REGIONS = ["山东", "青岛", "烟台", "威海", "温州", "福建", "厦门", "浙江", "江苏",
@@ -99,6 +102,8 @@ def build_item(title, desc, category, level):
         "keyPoints": "自动采集条目，待人工补全关键要点。",
         "tags": ["自动采集"],
         "auto": True,  # 标记为自动采集，可被人工覆盖
+        "grade": "单源报道",  # 搜索采集封顶，核原文后升级
+        "sourceUrl": "",
     }
 
 def collect_new():
@@ -107,7 +112,7 @@ def collect_new():
     for query, cat, level in QUERIES:
         print(f"[采集] {query}")
         for r in search_360(query):
-            if any(kw in r["title"] for kw in HIT_KW) and is_relevant(r["title"]):
+            if any(kw in r["title"] for kw in HIT_KW) and is_relevant(r["title"]) and not is_expired_title(r["title"]):
                 new_items.append(build_item(r["title"], r["desc"], cat, level))
         time.sleep(0.8)  # 限速
     return new_items
@@ -122,11 +127,29 @@ def load_existing(path):
             return []
     return []
 
+# 同一事项的主题指纹：标题命中任一指纹即视为同一条目（2026-12-15 去重治理）
+TOPIC_FINGERPRINTS = [
+    "海洋六大产业", "海洋科技重大专项", "海洋科技”重大专项", "海洋金融二十条",
+    "南沙区船舶与海洋工程装备", "国美水产增资", "国联水产携手国资",
+    "海洋经济产业基金", "海洋新兴产业投资基金", "广东省自然科学基金",
+    "海洋农业与淡水渔业", "海洋经济发展资金", "海上系列产业",
+]
+
 def norm_title(t):
-    """规范化标题：去来源后缀、去空白、截断，用作去重 key"""
+    """规范化标题：先查主题指纹，再去来源后缀、去空白、截断，用作去重 key"""
+    for fp in TOPIC_FINGERPRINTS:
+        if fp in t:
+            return "topic:" + fp
     t = re.sub(r"[|｜_\-—].*$", "", t)  # 去 | _ - 后的来源
     t = re.sub(r"\s+", "", t)
+    t = re.sub(r"^(关于|转发|组织申报|组织申请)", "", t)
     return t[:25]
+
+def is_expired_title(title):
+    """标题含两年前及更早年份的申报通知视为过期，不再收录"""
+    import datetime
+    years = [int(y) for y in re.findall(r"(20\d{2})年", title)]
+    return bool(years) and max(years) < datetime.date.today().year - 1
 
 def main():
     data_path = os.path.join(os.path.dirname(__file__), "app", "public", "data", "funding.json")
@@ -151,7 +174,7 @@ def main():
 
     out = {
         "updated": date.today().isoformat(),
-        "source": "360搜索增量采集 + 公开政策文件",
+        "source": "2026-12-15 逐条核原文去重定版；后续自动采集须过主题指纹去重与噪音/过期过滤，新增条目 grade 封顶单源报道",
         "count": len(merged),
         "items": merged,
     }

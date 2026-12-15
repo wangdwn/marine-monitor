@@ -1,7 +1,7 @@
 {
   "schema": "structure_judgment/1.0",
-  "generated_at": "2026-10-25T10:10:00",
-  "positioning": "监测研判台 ≠ 广海汇撮合黄页。指标均可追溯至 JSON 字段或脚本输出；无数据标〔待核〕。",
+  "generated_at": "2026-12-15T15:30:00+08:00",
+  "positioning": "监测研判台 ≠ 广海汇撮合黄页。指标均可追溯至 JSON 字段或脚本输出；无数据标〔待核〕。2026-12-15 治理刷新：企业引用接通 enterprises_meta.json 快照，funding 去重至17条，notices 扩围至36条。",
   "家底盘": {
     "title": "家底盘",
     "metrics": [
@@ -10,7 +10,7 @@
         "label": "在库企业",
         "value": 7045,
         "unit": "家",
-        "source": "enterprises.json#meta.count"
+        "source": "enterprises_meta.json（上游 wangdwn/guangzhou-marine-enterprises data/enterprises.json 快照，2026-12-15复算一致，等级代理估算、待标定）"
       },
       {
         "id": "capital_A_E",
@@ -22,7 +22,7 @@
           "D": 2281,
           "E": 4056
         },
-        "source": "enterprises.json#meta.capital_distribution"
+        "source": "enterprises_meta.json（上游 wangdwn/guangzhou-marine-enterprises data/enterprises.json 快照，2026-12-15复算一致，等级代理估算、待标定）"
       },
       {
         "id": "layer",
@@ -32,21 +32,21 @@
           "support": 92,
           "peripheral": 5624
         },
-        "source": "enterprises.json#meta.layer_distribution"
+        "source": "enterprises_meta.json（上游 wangdwn/guangzhou-marine-enterprises data/enterprises.json 快照，2026-12-15复算一致，等级代理估算、待标定）"
       },
       {
         "id": "sector_pending",
         "label": "待打标剩余",
         "value": 5773,
         "unit": "家",
-        "source": "enterprises.json#meta.sector_pending_count"
+        "source": "enterprises_meta.json（上游 wangdwn/guangzhou-marine-enterprises data/enterprises.json 快照，2026-12-15复算一致，等级代理估算、待标定）"
       },
       {
         "id": "credit_code_filled",
         "label": "信用代码已填",
         "value": 715,
         "unit": "家",
-        "source": "enterprises.json#meta.credit_code_filled"
+        "source": "enterprises_meta.json（上游 wangdwn/guangzhou-marine-enterprises data/enterprises.json 快照，2026-12-15复算一致，等级代理估算、待标定）"
       },
       {
         "id": "ocean_gdp_2025",
@@ -80,36 +80,28 @@
     "title": "经营盘",
     "notices": {
       "available": true,
-      "source": "geo-ocean-bidding/docs/data/notices.json#notices (updated_at=2026-09-19)",
-      "total": 15,
-      "last_90d_count": 5,
-      "last_90d_budget_wan": 340.0,
-      "last_90d_win_wan": null,
-      "with_source_url": 15,
+      "source": "geo-ocean-bidding/docs/data/notices.json#notices (updated_at=2026-12-15)",
+      "total": 36,
+      "latest_publish_date": "2026-12-15",
+      "added_2026_12_15": 21,
+      "with_source_url": 36,
       "missing_source_url": 0,
-      "region_dist": {
-        "广州市": 2,
-        "阳江市": 1,
-        "汕尾市": 2
-      },
-      "chain_dist": {
-        "downstream": 1,
-        "upstream": 1,
-        "midstream": 3
-      }
+      "note": "2026-09-19停更已恢复；新增条目 grade 见 notices.json，转载条目不进官方原文口径。"
     },
     "funding": {
       "available": true,
-      "source": "marine-monitor/app/public/data/funding.json#items (updated=2026-09-14)",
-      "count": 56,
+      "source": "marine-monitor/app/public/data/funding.json#items (updated=2026-12-15)",
+      "count": 17,
       "status_dist": {
-        "ongoing": 49,
-        "closed": 5,
-        "open": 1,
-        "upcoming": 1
+        "ongoing": 7,
+        "closed": 10
       },
-      "items_with_source_doc": 56,
-      "note": "专项资金只读监测；不做贷款产品货架/申请入口。"
+      "grade_dist": {
+        "官方原文": 8,
+        "多源公开报道": 6,
+        "单源报道": 3
+      },
+      "note": "原56条逐条核原文去重留17条；专项资金只读监测，不做贷款产品货架/申请入口。"
     },
     "drilldown_bidding": "https://wangdwn.github.io/geo-ocean-bidding/",
     "drilldown_funding": "https://wangdwn.github.io/marine-monitor/#/funding"
@@ -121,25 +113,25 @@
         "id": "listed",
         "label": "上市（标签或 capital.listed）",
         "value": 38,
-        "source": "enterprises.json#enterprises[].capital.listed|tag"
+        "source": "enterprises_meta.json（上游全量复算，2026-12-15）"
       },
       {
         "id": "high_tech",
         "label": "高新技术（tag 含「高新」）",
         "value": 609,
-        "source": "enterprises.json#enterprises[].tag"
+        "source": "enterprises_meta.json（上游全量复算，2026-12-15）"
       },
       {
         "id": "zjtx",
         "label": "专精特新（tag 含「专精」）",
         "value": 66,
-        "source": "enterprises.json#enterprises[].tag"
+        "source": "enterprises_meta.json（上游全量复算，2026-12-15）"
       },
       {
         "id": "sishang",
         "label": "四上（sisheng/tag）",
         "value": 6133,
-        "source": "enterprises.json#enterprises[].sisheng|tag"
+        "source": "enterprises_meta.json（上游全量复算，2026-12-15）"
       }
     ],
     "drift_vs_previous": null,
@@ -149,9 +141,9 @@
   "底座": {
     "title": "口径底座",
     "source_snapshot_at": "2026-08-25",
-    "content_refreshed_at": "2026-10-25",
+    "content_refreshed_at": "2026-12-15",
     "tag_rules_version": null,
-    "schema": "1.3",
+    "schema": "1.4",
     "source": "广海汇 ghh.gzlpc.gov.cn + 公开上市/工商核验",
     "pending_checklist": [
       {
@@ -171,7 +163,7 @@
       },
       {
         "id": "notices_formal_url",
-        "label": "龙穴北基地正式交易平台原文链接〔待核〕（现为转载页）",
+        "label": "龙穴北基地正式招标已发布（码头监理2026-12-02，广州公共资源交易中心），正式平台原文链接仍待核（现为转载页）",
         "source": "geo-ocean-bidding/docs/data/notices.json#nansha-longxue-base-plan-20260911"
       },
       {
